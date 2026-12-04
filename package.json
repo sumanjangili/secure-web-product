@@ -50,7 +50,7 @@
     "publish:gpr": "npm pkg set name=@sumanjangili/app-indoscient && npm publish --registry=https://npm.pkg.github.com/ --access=public && npm pkg set name=@suman-jangili/app-indoscient"
   },
   "dependencies": {
-    "@fastify/static": "^10.1.8",
+    "@fastify/static": "^11.0.0",
     "@upstash/redis": "^1.41.0",
     "argon2": "^0.44.0",
     "dotenv": "^17.4.2",
