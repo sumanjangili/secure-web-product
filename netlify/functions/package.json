@@ -4,7 +4,7 @@
   "private": true,
   "description": "Serverless functions for app.indoscient: MFA, auth, audit logging.",
   "dependencies": {
-    "argon2": "^0.44.0",
+    "argon2": "^0.45.2",
     "@upstash/redis": "^1.41.0",
     "jsonwebtoken": "^9.0.3",
     "otplib": "^13.6.0",
