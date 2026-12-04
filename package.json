@@ -52,7 +52,7 @@
   "dependencies": {
     "@fastify/static": "^10.1.8",
     "@upstash/redis": "^1.41.0",
-    "argon2": "^0.44.0",
+    "argon2": "^0.45.2",
     "dotenv": "^17.4.2",
     "jsonwebtoken": "^9.0.3",
     "otplib": "^13.6.0",
