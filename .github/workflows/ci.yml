@@ -5,6 +5,7 @@ on:
     branches: [main, develop]
   pull_request:
     branches: [main, develop]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -73,7 +74,8 @@ jobs:
       - name: Production build (incl. CSP nonce generation)
         run: npm run build
 
-      - name: Dependency audit gate (moderate, both packages)
+      # Root, frontend, and functions all fail at --audit-level=moderate.
+      - name: Dependency audit gate (moderate, all three packages)
         run: npm run audit
 
       # ---------- Secret scanning (closes checklist row 5) ----------
@@ -84,6 +86,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # ---------- Deploy preview ----------
+      # NOTE: the Netlify GitHub App also builds previews independently of this
+      # step. Disable one of the two, or every PR carries duplicate preview checks.
       - name: Deploy to Netlify (preview)
         if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
         uses: nwtgck/actions-netlify@v4.0.0

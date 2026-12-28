@@ -22,8 +22,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-        with: 
+        with:
           token: ${{ secrets.CHECKLIST_TOKEN }}
+          persist-credentials: false
 
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
@@ -42,12 +43,13 @@ jobs:
       - name: Install dependencies (functions)
         run: npm ci --prefix netlify/functions
 
-      # Re-run the SAME gate as CI; continue-on-error lets us record
-      # failures honestly in the checklist instead of dying.
-      - name: Gate — lint, type-check, tests
+      # Same gate as ci.yml; continue-on-error lets us record failures
+      # honestly in the checklist instead of dying. Keep the step id:
+      # the <!-- gate:lint-tests --> anchor in VERIFY_CHECKLIST.md depends on it.
+      - name: Gate — lint, type-check, tests, build
         id: gate_lint_tests
         continue-on-error: true
-        run: npm run lint && npm run type-check && npm run test
+        run: npm run lint && npm run type-check && npm run test && npm run build
 
       - name: Gate — dependency audit (moderate)
         id: gate_audit
@@ -98,10 +100,11 @@ jobs:
           print(f"Updated {changed} gate rows: {outcomes}")
           PY
 
+      # No [skip ci]: the checklist commit gets the same CI gate as any push
+      # to main. Loop is prevented by paths-ignore above, not by skip ci.
       - name: Commit and push checklist
         uses: stefanzweifel/git-auto-commit-action@v5
-        env:
-          GITHUB_TOKEN: ${{ secrets.CHECKLIST_TOKEN }}
         with:
-          commit_message: "chore(checklist): auto-update gate rows [skip ci]"
+          token: ${{ secrets.CHECKLIST_TOKEN }}
+          commit_message: "chore(checklist): auto-update gate rows"
           file_pattern: VERIFY_CHECKLIST.md
