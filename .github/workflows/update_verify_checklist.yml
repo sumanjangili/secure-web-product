@@ -23,8 +23,10 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
+          # The PAT is persisted in .git/config by checkout; the commit step
+          # relies on it to push. Do NOT set persist-credentials: false here:
+          # git-auto-commit-action v5 has no `token` input to authenticate with.
           token: ${{ secrets.CHECKLIST_TOKEN }}
-          persist-credentials: false
 
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
@@ -101,10 +103,11 @@ jobs:
           PY
 
       # No [skip ci]: the checklist commit gets the same CI gate as any push
-      # to main. Loop is prevented by paths-ignore above, not by skip ci.
+      # to main. The loop is prevented by paths-ignore above, not by skip ci.
       - name: Commit and push checklist
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          token: ${{ secrets.CHECKLIST_TOKEN }}
           commit_message: "chore(checklist): auto-update gate rows"
           file_pattern: VERIFY_CHECKLIST.md
+          commit_user_name: github-actions[bot]
+          commit_user_email: 41898282+github-actions[bot]@users.noreply.github.com
